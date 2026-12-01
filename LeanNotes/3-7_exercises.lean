@@ -90,3 +90,30 @@ example : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
           (fun hp => Or.inl hp)
           (fun hr => Or.inr (And.intro hq hr)))
     )
+
+
+example : (p → (q → r)) ↔ (p ∧ q → r) :=
+  Iff.intro
+    -- Direction 1: assume h (a rule: p gives q gives r), then assume hpq (a p and a q together).
+    -- Take hpq apart and feed its pieces to h one at a time: (h p) is a q → r, then ((h p) q) is an r.
+    (fun h : p → (q → r) =>
+      fun hpq : p ∧ q =>
+        h hpq.left hpq.right)
+    -- Direction 2: assume h (a rule: p ∧ q gives r), then assume hp and hq separately.
+    -- Bundle them into a p ∧ q with And.intro, and hand that to h to get r.
+    (fun h : p ∧ q → r =>
+      fun hp : p =>
+        fun hq : q =>
+          h (And.intro hp hq))
+
+example : ((p ∨ q) → r) ↔ (p → r) ∧ (q → r) :=
+  Iff.intro
+    (fun h : (p ∨ q) → r =>
+      And.intro -- ok, I see. R and R, based off just passing the correct function signatures.
+        (fun hp : p => h (Or.inl hp))
+        (fun hq : q => h (Or.inr hq))
+    )
+    (fun h : (p → r) ∧ (q → r) =>
+      fun hpq : (p ∨ q) =>
+        Or.elim hpq (fun hp : p => (h.left hp)) (fun hq : q => h.right hq)
+    )
